@@ -29,6 +29,80 @@ bundle exec rspec
   - Added required gems and configured RSpec (`.rspec`) plus `FactoryBot` and `Shoulda Matchers` in `spec/rails_helper.rb`.
   - Ensured SQLite database files are ignored in git.
   - Removed unneeded scaffold artifacts for this kata (Docker-related files, default minitest `test/` directory, and `public/robots.txt`).
+
+### Phase 2 — Employee model (TDD)
+
+- **Prompt used**: “Employee Model — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote model specs first (`spec/models/employee_spec.rb`) to drive validations (presence, salary > 0, and country not whitespace-only).
+  - Generated `Employee` model and migration, then adjusted migration to set `salary` as `decimal(10,2)`.
+  - Implemented validations in `app/models/employee.rb` (including a custom validator for whitespace-only `country`).
+  - Added `spec/factories/employees.rb` using Faker.
+
+### Phase 3 — Employee CRUD endpoints (TDD)
+
+- **Prompt used**: “Employee CRUD Endpoints — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote request specs first (`spec/requests/employees_spec.rb`) to define CRUD behavior and status codes.
+  - Implemented `EmployeesController` with `index/show/create/update/destroy`, strong params, and JSON responses.
+  - Added `resources :employees` to `config/routes.rb`.
+
+### Phase 4 — Salary calculation endpoint (TDD)
+
+- **Prompt used**: “Salary Calculation Endpoint — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote request specs first (`spec/requests/salary_calculation_spec.rb`) to lock response shape and status codes.
+  - Wrote unit specs for a dedicated service (`spec/services/salary_calculator_spec.rb`).
+  - Implemented `SalaryCalculator` in `app/services/salary_calculator.rb` with named deduction-rate constants.
+  - Added route `GET /employees/:id/salary_calculation` and implemented `EmployeesController#salary_calculation` which delegates to the service.
+  - Removed `currency` from the salary calculation output when it was deemed unnecessary (updated service + specs).
+- **Trade-offs/notes**:
+  - Money values are serialized as **2dp strings** (JSON has no native decimal type); calculations are done with `BigDecimal` and rounded to 2dp.
+
+### Phase 5 — Salary metrics endpoints (TDD)
+
+- **Prompt used**: “Salary Metrics Endpoints — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote service + request specs first (`spec/services/salary_metrics_service_spec.rb`, `spec/requests/salary_metrics_spec.rb`).
+  - Implemented `SalaryMetricsService` using ActiveRecord aggregates (`minimum`, `maximum`, `average`) and rounded/serialized values to **2dp strings**.
+  - Added `SalaryMetricsController` with `by_country` and `by_job_title` actions (thin controller delegating to the service).
+  - Added routes:
+    - `GET /salary_metrics/by_country?country=...`
+    - `GET /salary_metrics/by_job_title?job_title=...`
+- **Trade-offs/notes**:
+  - For “no matching employees”, the service raises `ActiveRecord::RecordNotFound` and the controller maps it to HTTP 404 (matches the chosen contract).
+
+# Employee Salary API
+
+Rails API-only application for the Incubyte Salary Management Kata.
+
+## Setup
+
+```bash
+cd employee-salary-api
+bundle install
+bundle exec rails db:setup
+bundle exec rails server
+```
+
+## Running tests
+
+```bash
+cd employee-salary-api
+bundle exec rspec
+```
+
+## Implementation details (AI usage log)
+
+### Phase 1 — scaffold + test tooling
+
+- **Prompt used**: “Ruby on Rails Employee Salary API” (phased plan: scaffold API-only Rails app, add RSpec + FactoryBot + Faker + Shoulda Matchers + rack-cors, configure `.rspec` and `spec/rails_helper.rb`, commit after phase).
+- **What AI did**:
+  - Detected an environment mismatch (Ruby 2.6 couldn’t run Rails 7.1), then installed Ruby 3.2 via Homebrew and installed Rails 7.1.
+  - Generated the Rails API-only app under `employee-salary-api/` and removed the nested git repo created by `rails new` so the classroom repo remains the single git history.
+  - Added required gems and configured RSpec (`.rspec`) plus `FactoryBot` and `Shoulda Matchers` in `spec/rails_helper.rb`.
+  - Ensured SQLite database files are ignored in git.
+  - Removed unneeded scaffold artifacts for this kata (Docker-related files, default minitest `test/` directory, and `public/robots.txt`).
 - **Trade-offs/notes**:
   - Ruby/Rails toolchain setup is recorded here because it’s prerequisite work before TDD can start.
 

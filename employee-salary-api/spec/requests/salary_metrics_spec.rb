@@ -45,4 +45,3 @@ RSpec.describe "Salary metrics", type: :request do
     end
   end
 end
-

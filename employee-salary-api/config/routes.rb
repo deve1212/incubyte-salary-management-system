@@ -9,6 +9,9 @@ Rails.application.routes.draw do
 
   get "/employees/:id/salary_calculation", to: "employees#salary_calculation"
 
+  get "/salary_metrics/by_country", to: "salary_metrics#by_country"
+  get "/salary_metrics/by_job_title", to: "salary_metrics#by_job_title"
+
   # Defines the root path route ("/")
   # root "posts#index"
 end
