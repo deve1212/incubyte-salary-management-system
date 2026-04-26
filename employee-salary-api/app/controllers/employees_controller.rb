@@ -40,8 +40,6 @@ class EmployeesController < ApplicationController
 
   def set_employee
     @employee = Employee.find(params[:id])
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: "Not found" }, status: :not_found
   end
 
   def employee_params

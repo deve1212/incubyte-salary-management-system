@@ -22,6 +22,77 @@ bundle exec rspec
 
 ### Phase 1 — scaffold + test tooling
 
+- **Prompt used**: “Ruby on Rails Employee Salary API” (scaffold Rails API-only app, add RSpec tooling, commit).
+- **What AI did**:
+  - Installed a compatible Ruby/Rails toolchain and generated the Rails API app under `employee-salary-api/`.
+  - Added RSpec + FactoryBot + Faker + Shoulda Matchers + rack-cors, configured `.rspec` and `spec/rails_helper.rb`.
+  - Ensured SQLite DB files are ignored and removed unneeded scaffold artifacts (Docker/minitest leftovers).
+
+### Phase 2 — Employee model (TDD)
+
+- **Prompt used**: “Employee Model — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote model validation specs first.
+  - Added `Employee` model + migration (salary `decimal(10,2)`), validations, and Faker factory.
+
+### Phase 3 — Employee CRUD endpoints (TDD)
+
+- **Prompt used**: “Employee CRUD Endpoints — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote request specs first for all CRUD actions and edge cases.
+  - Implemented `EmployeesController` + `resources :employees` routes.
+
+### Phase 4 — Salary calculation endpoint (TDD)
+
+- **Prompt used**: “Salary Calculation Endpoint — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote request specs + service specs first.
+  - Implemented `SalaryCalculator` service (BigDecimal math, 2dp serialization) and `GET /employees/:id/salary_calculation`.
+  - Removed `currency` from the response when it was deemed unnecessary (updated service + specs).
+
+### Phase 5 — Salary metrics endpoints (TDD)
+
+- **Prompt used**: “Salary Metrics Endpoints — TDD Red → Green → Refactor”.
+- **What AI did**:
+  - Wrote service + request specs first.
+  - Implemented `SalaryMetricsService` using ActiveRecord aggregates and `SalaryMetricsController` endpoints:
+    - `GET /salary_metrics/by_country?country=...`
+    - `GET /salary_metrics/by_job_title?job_title=...`
+  - “No matches” returns HTTP 404 (via `ActiveRecord::RecordNotFound`).
+
+### Phase 6 — Error handling & refinement (TDD)
+
+- **Prompt used**: “Error Handling & Refinement” (global rescues + request specs).
+- **What AI did**:
+  - Added request specs asserting JSON error payloads for:
+    - `ActiveRecord::RecordNotFound` → HTTP 404 `{ "error": "Not found" }`
+    - `ActionController::ParameterMissing` → HTTP 400 `{ "error": "Bad request" }`
+  - Implemented global `rescue_from` handlers in `ApplicationController` and removed local per-controller rescues.
+
+# Employee Salary API
+
+Rails API-only application for the Incubyte Salary Management Kata.
+
+## Setup
+
+```bash
+cd employee-salary-api
+bundle install
+bundle exec rails db:setup
+bundle exec rails server
+```
+
+## Running tests
+
+```bash
+cd employee-salary-api
+bundle exec rspec
+```
+
+## Implementation details (AI usage log)
+
+### Phase 1 — scaffold + test tooling
+
 - **Prompt used**: “Ruby on Rails Employee Salary API” (phased plan: scaffold API-only Rails app, add RSpec + FactoryBot + Faker + Shoulda Matchers + rack-cors, configure `.rspec` and `spec/rails_helper.rb`, commit after phase).
 - **What AI did**:
   - Detected an environment mismatch (Ruby 2.6 couldn’t run Rails 7.1), then installed Ruby 3.2 via Homebrew and installed Rails 7.1.
