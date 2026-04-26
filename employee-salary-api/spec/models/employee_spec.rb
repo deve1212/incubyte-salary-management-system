@@ -18,4 +18,3 @@ RSpec.describe Employee, type: :model do
     end
   end
 end
-

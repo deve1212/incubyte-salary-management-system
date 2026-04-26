@@ -32,6 +32,51 @@ bundle exec rspec
 - **Trade-offs/notes**:
   - Ruby/Rails toolchain setup is recorded here because it’s prerequisite work before TDD can start.
 
+### Phase 2 — Employee model (TDD)
+
+- **Prompt used**: “Employee Model — TDD Red → Green → Refactor” (write failing model specs for validations, then add model + migration with salary precision/scale, implement validations, add FactoryBot factory, ensure specs are green).
+- **What AI did**:
+  - Wrote model specs first (`spec/models/employee_spec.rb`) to drive validations (presence, salary > 0, and country not whitespace-only).
+  - Generated `Employee` model and migration, then adjusted migration to set `salary` as `decimal(10,2)`.
+  - Implemented validations in `app/models/employee.rb` (including a custom validator for whitespace-only `country`).
+  - Added `spec/factories/employees.rb` using Faker.
+- **Trade-offs/notes**:
+  - Kept controller/business logic out of the model beyond validations; calculation/metrics logic will live in service objects in later phases.
+
+# Employee Salary API
+
+Rails API-only application for the Incubyte Salary Management Kata.
+
+## Setup
+
+```bash
+cd employee-salary-api
+bundle install
+bundle exec rails db:setup
+bundle exec rails server
+```
+
+## Running tests
+
+```bash
+cd employee-salary-api
+bundle exec rspec
+```
+
+## Implementation details (AI usage log)
+
+### Phase 1 — scaffold + test tooling
+
+- **Prompt used**: “Ruby on Rails Employee Salary API” (phased plan: scaffold API-only Rails app, add RSpec + FactoryBot + Faker + Shoulda Matchers + rack-cors, configure `.rspec` and `spec/rails_helper.rb`, commit after phase).
+- **What AI did**:
+  - Detected an environment mismatch (Ruby 2.6 couldn’t run Rails 7.1), then installed Ruby 3.2 via Homebrew and installed Rails 7.1.
+  - Generated the Rails API-only app under `employee-salary-api/` and removed the nested git repo created by `rails new` so the classroom repo remains the single git history.
+  - Added required gems and configured RSpec (`.rspec`) plus `FactoryBot` and `Shoulda Matchers` in `spec/rails_helper.rb`.
+  - Ensured SQLite database files are ignored in git.
+  - Removed unneeded scaffold artifacts for this kata (Docker-related files, default minitest `test/` directory, and `public/robots.txt`).
+- **Trade-offs/notes**:
+  - Ruby/Rails toolchain setup is recorded here because it’s prerequisite work before TDD can start.
+
 # Employee Salary API
 
 Rails API-only application for the Incubyte Salary Management Kata.
