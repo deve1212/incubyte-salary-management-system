@@ -1,232 +1,70 @@
-# Employee Salary API (Rails)
-
-API-only Ruby on Rails application for the Incubyte Salary Management Kata.
-
-## Setup
-
-```bash
-cd employee-salary-api
-bundle install
-bundle exec rails db:setup
-bundle exec rails server
-```
-
-The server runs on `http://localhost:3000` by default.
-
-## Running tests
-
-```bash
-cd employee-salary-api
-bundle exec rspec
-```
-
-## API reference
-
-All responses are JSON unless noted.
-
-### Employees CRUD
-
-#### List employees
-
-- **GET** `/employees`
-- **200 OK** → array of employees
-
-Example:
-
-```bash
-curl -s http://localhost:3000/employees
-```
-
-#### Get an employee
-
-- **GET** `/employees/:id`
-- **200 OK** → employee JSON
-- **404 Not Found** → `{ "error": "Not found" }`
-
-Example:
-
-```bash
-curl -s http://localhost:3000/employees/1
-```
-
-#### Create an employee
-
-- **POST** `/employees`
-- **Body**: `{ "employee": { "full_name": "...", "job_title": "...", "country": "...", "salary": "1000.00" } }`
-- **201 Created** → created employee JSON
-- **400 Bad Request** (missing required params) → `{ "error": "Bad request" }`
-- **422 Unprocessable Entity** (validation errors) → `{ "errors": { ... } }`
-
-Example:
-
-```bash
-curl -s -X POST http://localhost:3000/employees \
-  -H "Content-Type: application/json" \
-  -d '{"employee":{"full_name":"Ada Lovelace","job_title":"Engineer","country":"India","salary":"1000.00"}}'
-```
-
-#### Update an employee
-
-- **PUT** `/employees/:id`
-- **Body**: `{ "employee": { ... } }`
-- **200 OK** → updated employee JSON
-- **404 Not Found** → `{ "error": "Not found" }`
-- **400 Bad Request** (missing required params wrapper) → `{ "error": "Bad request" }`
-- **422 Unprocessable Entity** → `{ "errors": { ... } }`
-
-Example:
-
-```bash
-curl -s -X PUT http://localhost:3000/employees/1 \
-  -H "Content-Type: application/json" \
-  -d '{"employee":{"full_name":"New Name"}}'
-```
-
-#### Delete an employee
-
-- **DELETE** `/employees/:id`
-- **204 No Content**
-- **404 Not Found** → `{ "error": "Not found" }`
-
-Example:
-
-```bash
-curl -i -X DELETE http://localhost:3000/employees/1
-```
-
-### Salary calculation
-
-#### Calculate net salary for an employee
-
-- **GET** `/employees/:id/salary_calculation`
-- **200 OK** → `{ "gross": "1000.00", "tds": "100.00", "net": "900.00" }`
-- **404 Not Found** → `{ "error": "Not found" }`
-
-Deduction rules:
-- India: 10% TDS
-- United States: 12% TDS
-- All other countries: 0%
-
-Example:
-
-```bash
-curl -s http://localhost:3000/employees/1/salary_calculation
-```
-
-### Salary metrics
-
-#### Metrics by country
-
-- **GET** `/salary_metrics/by_country?country=India`
-- **200 OK** → `{ "country": "India", "min": "100.00", "max": "200.00", "average": "150.00" }`
-- **404 Not Found** (no employees) → `{ "error": "Not found" }`
-- **400 Bad Request** (missing query param) → `{ "error": "Bad request" }`
-
-Example:
-
-```bash
-curl -s "http://localhost:3000/salary_metrics/by_country?country=India"
-```
-
-#### Metrics by job title
-
-- **GET** `/salary_metrics/by_job_title?job_title=Engineer`
-- **200 OK** → `{ "job_title": "Engineer", "average": "150.00" }`
-- **404 Not Found** (no employees) → `{ "error": "Not found" }`
-- **400 Bad Request** (missing query param) → `{ "error": "Bad request" }`
-
-Example:
-
-```bash
-curl -s "http://localhost:3000/salary_metrics/by_job_title?job_title=Engineer"
-```
-
-## Implementation details (AI usage)
-
-This project was built using strict **TDD (red → green → refactor)** with frequent commits. AI was used to:
-- scaffold the Rails API app and test tooling (RSpec/FactoryBot/Shoulda Matchers)
-- draft request specs and service specs for endpoints
-- implement minimal code to satisfy specs, then refactor to keep controllers thin
-- generate and refine the README and document trade-offs
-
-### What was accepted/modified
-
-- **Accepted**: API-only Rails structure, RSpec-based tests, service objects (`SalaryCalculator`, `SalaryMetricsService`), JSON error payload shape.
-- **Modified**: Removed `currency` from salary calculation response after deciding it was unnecessary.
-- **Skipped**: CORS configuration step (as requested).
-
-### Trade-offs
-
-- **Money in JSON**: monetary values are returned as **2-decimal strings** because JSON does not have a decimal type; internally, calculations use `BigDecimal` and are rounded to 2dp.
-- **Error handling**: global `rescue_from` in `ApplicationController` standardizes 404/400 JSON errors.
-
 # Employee Salary API
 
-Rails API-only application for the Incubyte Salary Management Kata.
+Rails API backend for employee management and salary insights.
 
 ## Setup
 
 ```bash
 cd employee-salary-api
 bundle install
-bundle exec rails db:setup
+bundle exec rails db:create
+bundle exec rails db:migrate
+bundle exec rails db:seed
 bundle exec rails server
 ```
 
-## Running tests
+## Test
 
 ```bash
-cd employee-salary-api
 bundle exec rspec
 ```
 
-## Implementation details (AI usage log)
+## API endpoints
 
-### Phase 1 — scaffold + test tooling
+- `GET /employees`
+  - query params: `page`, `per_page`, `country`, `job_title`, `q`
+- `GET /employees/:id`
+- `POST /employees`
+- `PUT /employees/:id`
+- `DELETE /employees/:id`
+- `GET /employees/:id/salary_calculation`
+- `GET /salary_metrics/by_country?country=India`
+- `GET /salary_metrics/by_job_title?country=India&job_title=Software%20Engineer`
+- `GET /salary_metrics/top_job_titles?country=India&limit=5`
 
-- **Prompt used**: “Ruby on Rails Employee Salary API” (scaffold Rails API-only app, add RSpec tooling, commit).
-- **What AI did**:
-  - Installed a compatible Ruby/Rails toolchain and generated the Rails API app under `employee-salary-api/`.
-  - Added RSpec + FactoryBot + Faker + Shoulda Matchers + rack-cors, configured `.rspec` and `spec/rails_helper.rb`.
-  - Ensured SQLite DB files are ignored and removed unneeded scaffold artifacts (Docker/minitest leftovers).
+## Employee payload
 
-### Phase 2 — Employee model (TDD)
+```json
+{
+  "employee": {
+    "full_name": "Ada Lovelace",
+    "job_title": "Software Engineer",
+    "country": "India",
+    "department": "Engineering",
+    "employment_type": "full_time",
+    "email": "ada.lovelace@example.com",
+    "hire_date": "2020-01-01",
+    "salary": "120000.00"
+  }
+}
+```
 
-- **Prompt used**: “Employee Model — TDD Red → Green → Refactor”.
-- **What AI did**:
-  - Wrote model validation specs first.
-  - Added `Employee` model + migration (salary `decimal(10,2)`), validations, and Faker factory.
+## Seed behavior
 
-### Phase 3 — Employee CRUD endpoints (TDD)
+- Uses `db/seed_data/first_names.txt` and `db/seed_data/last_names.txt`.
+- Inserts 10,000 employees by default in batches with `insert_all`.
+- Override count with `EMPLOYEE_SEED_COUNT`, for example:
 
-- **Prompt used**: “Employee CRUD Endpoints — TDD Red → Green → Refactor”.
-- **What AI did**:
-  - Wrote request specs first for all CRUD actions and edge cases.
-  - Implemented `EmployeesController` + `resources :employees` routes.
+```bash
+EMPLOYEE_SEED_COUNT=2000 bundle exec rails db:seed
+```
 
-### Phase 4 — Salary calculation endpoint (TDD)
+## PostgreSQL environment variables
 
-- **Prompt used**: “Salary Calculation Endpoint — TDD Red → Green → Refactor”.
-- **What AI did**:
-  - Wrote request specs + service specs first.
-  - Implemented `SalaryCalculator` service (BigDecimal math, 2dp serialization) and `GET /employees/:id/salary_calculation`.
-  - Removed `currency` from the response when it was deemed unnecessary (updated service + specs).
-
-### Phase 5 — Salary metrics endpoints (TDD)
-
-- **Prompt used**: “Salary Metrics Endpoints — TDD Red → Green → Refactor”.
-- **What AI did**:
-  - Wrote service + request specs first.
-  - Implemented `SalaryMetricsService` using ActiveRecord aggregates and `SalaryMetricsController` endpoints:
-    - `GET /salary_metrics/by_country?country=...`
-    - `GET /salary_metrics/by_job_title?job_title=...`
-  - “No matches” returns HTTP 404 (via `ActiveRecord::RecordNotFound`).
-
-### Phase 6 — Error handling & refinement (TDD)
-
-- **Prompt used**: “Error Handling & Refinement” (global rescues + request specs).
-- **What AI did**:
-  - Added request specs asserting JSON error payloads for:
-    - `ActiveRecord::RecordNotFound` → HTTP 404 `{ "error": "Not found" }`
-    - `ActionController::ParameterMissing` → HTTP 400 `{ "error": "Bad request" }`
-  - Implemented global `rescue_from` handlers in `ApplicationController` and removed local per-controller rescues.
+- `POSTGRES_HOST` (default: `localhost`)
+- `POSTGRES_PORT` (default: `5432`)
+- `POSTGRES_USER` (default: `postgres`)
+- `POSTGRES_PASSWORD` (optional, but usually required)
+- `POSTGRES_DB_DEVELOPMENT` (default: `employee_salary_development`)
+- `POSTGRES_DB_TEST` (default: `employee_salary_test`)
+- `POSTGRES_DB_PRODUCTION` (default: `employee_salary_production`)
