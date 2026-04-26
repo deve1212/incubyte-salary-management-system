@@ -14,8 +14,7 @@ class SalaryCalculator
     {
       gross: format_money(gross),
       tds: format_money(tds),
-      net: format_money(net),
-      currency: currency_for(@employee.country)
+      net: format_money(net)
     }
   end
 
@@ -29,17 +28,6 @@ class SalaryCalculator
       US_TDS_RATE
     else
       BigDecimal("0")
-    end
-  end
-
-  def currency_for(country)
-    case country
-    when "India"
-      "INR"
-    when "United States"
-      "USD"
-    else
-      "USD"
     end
   end
 

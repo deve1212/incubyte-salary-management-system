@@ -10,8 +10,7 @@ RSpec.describe "Salary calculation", type: :request do
     expect(JSON.parse(response.body)).to eq(
       "gross" => "1000.00",
       "tds" => "100.00",
-      "net" => "900.00",
-      "currency" => "INR"
+      "net" => "900.00"
     )
   end
 
@@ -24,8 +23,7 @@ RSpec.describe "Salary calculation", type: :request do
     expect(JSON.parse(response.body)).to eq(
       "gross" => "1000.00",
       "tds" => "120.00",
-      "net" => "880.00",
-      "currency" => "USD"
+      "net" => "880.00"
     )
   end
 
@@ -38,8 +36,7 @@ RSpec.describe "Salary calculation", type: :request do
     expect(JSON.parse(response.body)).to eq(
       "gross" => "1000.00",
       "tds" => "0.00",
-      "net" => "1000.00",
-      "currency" => "USD"
+      "net" => "1000.00"
     )
   end
 
