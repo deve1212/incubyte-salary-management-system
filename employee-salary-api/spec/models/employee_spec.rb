@@ -11,7 +11,7 @@ RSpec.describe Employee, type: :model do
 
     it { is_expected.to validate_numericality_of(:salary).is_greater_than(0) }
 
-    it "rejects blank country strings" do
+    it "rejects blank country values" do
       employee.country = "   "
       expect(employee).not_to be_valid
       expect(employee.errors[:country]).to be_present
