@@ -1,0 +1,58 @@
+# Employee Salary API
+
+Rails API-only application for the Incubyte Salary Management Kata.
+
+## Setup
+
+```bash
+cd employee-salary-api
+bundle install
+bundle exec rails db:setup
+bundle exec rails server
+```
+
+## Running tests
+
+```bash
+cd employee-salary-api
+bundle exec rspec
+```
+
+## Implementation details (AI usage log)
+
+### Phase 1 — scaffold + test tooling
+
+- **Prompt used**: “Ruby on Rails Employee Salary API” (phased plan: scaffold API-only Rails app, add RSpec + FactoryBot + Faker + Shoulda Matchers + rack-cors, configure `.rspec` and `spec/rails_helper.rb`, commit after phase).
+- **What AI did**:
+  - Detected an environment mismatch (Ruby 2.6 couldn’t run Rails 7.1), then installed Ruby 3.2 via Homebrew and installed Rails 7.1.
+  - Generated the Rails API-only app under `employee-salary-api/` and removed the nested git repo created by `rails new` so the classroom repo remains the single git history.
+  - Added required gems and configured RSpec (`.rspec`) plus `FactoryBot` and `Shoulda Matchers` in `spec/rails_helper.rb`.
+  - Ensured SQLite database files are ignored in git.
+- **Trade-offs/notes**:
+  - Ruby/Rails toolchain setup is recorded here because it’s prerequisite work before TDD can start.
+
+# Employee Salary API
+
+Rails API-only application for the Incubyte Salary Management Kata.
+
+## Setup
+
+```bash
+cd employee-salary-api
+bundle install
+bundle exec rails db:setup
+bundle exec rails server
+```
+
+## Running tests
+
+```bash
+cd employee-salary-api
+bundle exec rspec
+```
+
+## Implementation details (AI usage log)
+
+### Phase 1 — scaffold + test tooling
+
+- **Prompt used**: “Ruby on Rails Employee Salary API” (phased plan: scaffold API-only Rails app, add RSpec + FactoryBot + Faker + Shoulda Matchers + rack-cors, configure `.rspec` and `spec/rails_helper.rb`, commit after phase).\n+- **What AI did**:\n+  - Detected environment mismatch (Ruby 2.6 couldn’t run Rails 7.1), then installed Ruby 3.2 via Homebrew and installed Rails 7.1.\n+  - Generated the Rails API-only app under `employee-salary-api/` and removed the nested git repo created by `rails new` so the classroom repo remains the single git history.\n+  - Added required gems and configured RSpec (`.rspec`) plus `FactoryBot` and `Shoulda Matchers` in `spec/rails_helper.rb`.\n+  - Ensured SQLite database files are ignored in git.\n+- **Trade-offs/notes**:\n+  - Ruby/Rails toolchain setup is documented here because it’s prerequisite work before TDD can start.\n*** End Patch"}]}user to=functions.ApplyPatch commentary code 彩票直属 내용을:  快三大发 re patch with correct freeform. Let's redo without JSON. Use ApplyPatch freeform. We'll patch carefully. Need avoid `\n+` weird. We'll just write proper markdown. We'll patch full file content with new. Let's reapply with correct patch. We'll update file completely using context. We'll patch from line1. Let's do.。
