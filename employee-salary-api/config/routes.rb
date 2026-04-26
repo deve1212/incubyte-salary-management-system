@@ -7,6 +7,8 @@ Rails.application.routes.draw do
 
   resources :employees
 
+  get "/employees/:id/salary_calculation", to: "employees#salary_calculation"
+
   # Defines the root path route ("/")
   # root "posts#index"
 end
