@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
   get "/salary_metrics/by_country", to: "salary_metrics#by_country"
   get "/salary_metrics/by_job_title", to: "salary_metrics#by_job_title"
+  get "/salary_metrics/top_job_titles", to: "salary_metrics#top_job_titles"
 
   # Defines the root path route ("/")
   # root "posts#index"
